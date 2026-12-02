@@ -5,9 +5,9 @@ A1 (invertente): m = 3.806 ± 0.063, q = -0.093 ± 0.031 V, rho = -0.77
 A2 (non invertente): m = 3.723 ± 0.11, q = 0.12 ± 0.12 V, rho = -0.90
   chi2/ndof = 2.09/4 = 0.52, p = 0.720  (ODR info = 1)
   intercetta vs 0: t = 1.02, p = 0.308 -> compatibili (alpha = 0.05)
-AC (modo comune): m = 7.597 ± 0.37, q = -0.261 ± 0.31 V, rho = -0.85
-  chi2/ndof = 0.09/4 = 0.02, p = 0.999  (ODR info = 1)
-  intercetta vs 0: t = 0.83, p = 0.404 -> compatibili (alpha = 0.05)
+AC (modo comune): m = 0.1204 ± 0.005, q = 0.00672 ± 0.0049 V, rho = -0.84
+  chi2/ndof = 1.54/5 = 0.31, p = 0.908  (ODR info = 1)
+  intercetta vs 0: t = 1.39, p = 0.166 -> compatibili (alpha = 0.05)
 
 === COMPATIBILITÀ CON I VALORI ATTESI ===
 |A1| = 3.806 ± 0.063   atteso 3.941 ± 0.0051
@@ -19,6 +19,6 @@ AC (modo comune): m = 7.597 ± 0.37, q = -0.261 ± 0.31 V, rho = -0.85
 === GRANDEZZE DERIVATE ===
 AD = (|A1|+|A2|)/2 = 3.764 ± 0.063   atteso 3.94 ± 0.0046
   AD vs atteso: t = 2.76, p = 0.006 -> NON compatibili (alpha = 0.05)
-AC = 7.6 ± 0.37
-  AC vs 0: t = 20.52, p = 0.000 -> NON compatibili (alpha = 0.05)
-CMRR = 0.496 ± 0.026  ->  -6.1 ± 0.4 dB
+AC = 0.12 ± 0.005
+  AC vs 0: t = 24.31, p = 0.000 -> NON compatibili (alpha = 0.05)
+CMRR = 31.3 ± 1.4  ->  29.9 ± 0.4 dB
