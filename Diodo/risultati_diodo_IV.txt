@@ -1,0 +1,78 @@
+
+########  DATI GREZZI  ########
+VT = 25.421 ± 0.259 mV (T = 295 ± 3 K)
+
+VD [mV]   sVD     ID [uA]    sID      sI/I [%]
+  266.8   0.78      0.750     0.087   11.55
+  367.0   1.07      5.320     0.087    1.63
+  462.7   1.34     38.290     0.089    0.23
+  497.3   1.44     79.640     0.098    0.12
+  549.6   1.59    245.730     0.166    0.07
+  585.0   1.69    525.930     0.316    0.06
+  571.8   1.65    401.240     0.247    0.06
+  685.0   2.29   4538.700     2.760    0.06
+  725.0   2.39   9513.200     5.560    0.06
+
+--- Modello A: Shockley (n, Is) ---
+m = 0.02107 ± 0.00012 1/mV, q = -6.074 ± 0.061, rho(m,q) = -0.981
+n  = 1.867 ± 0.022
+Is = 2.303 ± 0.140 nA
+chi2/ndof = 6.88/7 = 0.98, p = 0.442  (errori scalati x1.00)
+pull = [ 1.41  0.46 -1.05 -0.87 -0.05  0.38  0.6   1.28 -0.81]
+  n vs 1 (ideale): t = 40.17, p = 0.000 -> NON compatibili
+  n vs 2: t = 6.16, p = 0.000 -> NON compatibili
+  n vs n_SPICE(1N4148): t = 5.33, p = 0.000 -> NON compatibili
+  ln(Is) vs ln(Is_SPICE): t = 1.48, p = 0.138 -> compatibili
+
+--- Modello B: Shockley + Rs ---
+n  = 1.864 ± 0.024
+Is = 2.264 ± 0.190 nA
+Rs = 0.08 ± 0.35 Ohm
+chi2/ndof = 6.53/6 = 1.09, p = 0.367  (errori scalati x1.04)
+pull = [ 1.48  0.61 -1.02 -0.88 -0.11  0.3   0.53  1.28 -0.67]
+  n vs 1 (ideale): t = 35.64, p = 0.000 -> NON compatibili
+  n vs 2: t = 5.61, p = 0.000 -> NON compatibili
+  n vs n_SPICE(1N4148): t = 4.62, p = 0.000 -> NON compatibili
+  ln(Is) vs ln(Is_SPICE): t = 1.27, p = 0.203 -> compatibili
+
+A vs B: n compatibili? t = 0.10, p = 0.924
+Delta chi2 (A-B) = 0.35, 1 dof aggiuntivo -> p = 0.554 (p piccolo => Rs migliora significativamente il fit)
+
+########  CORRETTI per corrente nel voltmetro  ########
+VT = 25.421 ± 0.259 mV (T = 295 ± 3 K)
+
+VD [mV]   sVD     ID [uA]    sID      sI/I [%]
+  266.8   0.78      0.726     0.087   11.93
+  367.0   1.07      5.287     0.087    1.64
+  462.7   1.34     38.249     0.089    0.23
+  497.3   1.44     79.596     0.098    0.12
+  549.6   1.59    245.681     0.166    0.07
+  585.0   1.69    525.878     0.316    0.06
+  571.8   1.65    401.189     0.247    0.06
+  685.0   2.29   4538.639     2.760    0.06
+  725.0   2.39   9513.135     5.560    0.06
+
+--- Modello A: Shockley (n, Is) ---
+m = 0.02110 ± 0.00012 1/mV, q = -6.089 ± 0.061, rho(m,q) = -0.981
+n  = 1.865 ± 0.022
+Is = 2.267 ± 0.138 nA
+chi2/ndof = 5.96/7 = 0.85, p = 0.544  (errori scalati x1.00)
+pull = [ 1.17  0.45 -0.97 -0.81 -0.03  0.38  0.61  1.22 -0.89]
+  n vs 1 (ideale): t = 40.08, p = 0.000 -> NON compatibili
+  n vs 2: t = 6.27, p = 0.000 -> NON compatibili
+  n vs n_SPICE(1N4148): t = 5.22, p = 0.000 -> NON compatibili
+  ln(Is) vs ln(Is_SPICE): t = 1.73, p = 0.083 -> compatibili
+
+--- Modello B: Shockley + Rs ---
+n  = 1.861 ± 0.024
+Is = 2.219 ± 0.180 nA
+Rs = 0.12 ± 0.34 Ohm
+chi2/ndof = 5.67/6 = 0.94, p = 0.462  (errori scalati x1.00)
+pull = [ 1.25  0.62 -0.96 -0.84 -0.12  0.26  0.5   1.25 -0.65]
+  n vs 1 (ideale): t = 36.12, p = 0.000 -> NON compatibili
+  n vs 2: t = 5.85, p = 0.000 -> NON compatibili
+  n vs n_SPICE(1N4148): t = 4.56, p = 0.000 -> NON compatibili
+  ln(Is) vs ln(Is_SPICE): t = 1.57, p = 0.115 -> compatibili
+
+A vs B: n compatibili? t = 0.13, p = 0.899
+Delta chi2 (A-B) = 0.30, 1 dof aggiuntivo -> p = 0.586 (p piccolo => Rs migliora significativamente il fit)

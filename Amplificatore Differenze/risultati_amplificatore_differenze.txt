@@ -10,15 +10,15 @@ AC (modo comune): m = 0.1204 ± 0.005, q = 0.00672 ± 0.0049 V, rho = -0.84
   intercetta vs 0: t = 1.39, p = 0.166 -> compatibili (alpha = 0.05)
 
 === COMPATIBILITÀ CON I VALORI ATTESI ===
-|A1| = 3.806 ± 0.063   atteso 3.941 ± 0.0051
-  A1 vs atteso: t = 2.12, p = 0.034 -> NON compatibili (alpha = 0.05)
-|A2| = 3.723 ± 0.11   atteso 3.938 ± 0.0042
+|A1| = 3.806 ± 0.063   atteso 3.941 ± 0.0024
+  A1 vs atteso: t = 2.13, p = 0.033 -> NON compatibili (alpha = 0.05)
+|A2| = 3.723 ± 0.11   atteso 3.938 ± 0.0019
   A2 vs atteso: t = 1.97, p = 0.049 -> NON compatibili (alpha = 0.05)
   |A1| vs |A2|: t = 0.66, p = 0.507 -> compatibili (alpha = 0.05)
 
 === GRANDEZZE DERIVATE ===
-AD = (|A1|+|A2|)/2 = 3.764 ± 0.063   atteso 3.94 ± 0.0046
-  AD vs atteso: t = 2.76, p = 0.006 -> NON compatibili (alpha = 0.05)
+AD = (|A1|+|A2|)/2 = 3.764 ± 0.063   atteso 3.94 ± 0.0021
+  AD vs atteso: t = 2.77, p = 0.006 -> NON compatibili (alpha = 0.05)
 AC = 0.12 ± 0.005
   AC vs 0: t = 24.31, p = 0.000 -> NON compatibili (alpha = 0.05)
 CMRR = 31.3 ± 1.4  ->  29.9 ± 0.4 dB

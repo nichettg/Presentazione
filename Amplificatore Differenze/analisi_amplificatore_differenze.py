@@ -4,6 +4,8 @@ import matplotlib.pyplot as plt
 from scipy import odr
 from scipy.stats import chi2, norm
 
+from incertezze_sperimentali import sigma_metrix, sigma_osc_tensione
+
 # ==================================================================
 # CONFIGURAZIONE
 # ==================================================================
@@ -24,27 +26,12 @@ OUT_TXT = DIR + "risultati_amplificatore_differenze.txt"
 OUT_FIT_PNG = DIR + "fit_amplificatore_differenze.png"
 OUT_SIM_PNG = "confronto_spice.png"
 
-# resistenze [kOhm] e incertezze
-# Incertezze del multimetro METRIX MTX 3292: sigma = (perc/100)*L + n*D
-# Resistenze
-#   range 10 kOhm : 0.07% L + 8D, D = 0.1 Ohm
-#   range 100 kOhm: 0.07% L + 8D, D = 1 Ohm
-
-# R1 = 6.8 kOhm (range 10 kOhm)  -> L = 6800 Ohm
-sR1_ohm = 0.07/100 * 6800 + 8 * 0.1      # = 4.76 + 0.8   = 5.56 Ohm
-R1, sR1 = 6.8, sR1_ohm / 1000            # = 6.8 ± 0.00556 kOhm
-
-# Rf = 26.8 kOhm (range 100 kOhm) -> L = 26800 Ohm
-sRf_ohm = 0.07/100 * 26800 + 8 * 1.0     # = 18.76 + 8    = 26.76 Ohm
-Rf, sRf = 26.8, sRf_ohm / 1000           # = 26.8 ± 0.02676 kOhm
-
-# R3 = 6.8 kOhm (range 10 kOhm)  -> L = 6800 Ohm
-sR3_ohm = 0.07/100 * 6800 + 8 * 0.1      # = 4.76 + 0.8   = 5.56 Ohm
-R3, sR3 = 6.8, sR3_ohm / 1000            # = 6.8 ± 0.00556 kOhm
-
-# R4 = 26.7 kOhm (range 100 kOhm) -> L = 26700 Ohm
-sR4_ohm = 0.07/100 * 26700 + 8 * 1.0     # = 18.69 + 8    = 26.69 Ohm
-R4, sR4 = 26.7, sR4_ohm / 1000           # = 26.7 ± 0.02669 kOhm
+# Resistenze [kOhm], misurate col Metrix MTX 3292 (valore, fondo scala dal logbook).
+# L'incertezza la calcola sigma_metrix (unita' = 1e3 perche' lavoriamo in kOhm).
+R1, sR1 = 6.8,  sigma_metrix(6.8,  10,  "resistenza", 1e3)    # fondo scala 10 kOhm
+Rf, sRf = 26.8, sigma_metrix(26.8, 100, "resistenza", 1e3)    # fondo scala 100 kOhm
+R3, sR3 = 6.8,  sigma_metrix(6.8,  10,  "resistenza", 1e3)    # fondo scala 10 kOhm
+R4, sR4 = 26.7, sigma_metrix(26.7, 100, "resistenza", 1e3)    # fondo scala 100 kOhm
 
 VOUT_MAX = 15          # soglia di saturazione [V]
 ALPHA = 0.05           # livello di significatività dei test
@@ -61,8 +48,11 @@ def leggi(path, vout_max=None):
         df = df[df["Vout[V]"].abs() <= vout_max]
     x = df["Vin[V]"].to_numpy()
     y = df["Vout[V]"].to_numpy()
-    sx = np.sqrt((0.04 * df["Vin/div"].to_numpy())**2 + (0.012 * x)**2)
-    sy = np.sqrt((0.04 * df["Vout/div"].to_numpy())**2 + (0.012 * y)**2)
+    div_x = df["Vin/div"].to_numpy()
+    div_y = df["Vout/div"].to_numpy()
+    # misure con l'oscilloscopio: lettura e V/div nella stessa unita' (V)
+    sx = np.array([sigma_osc_tensione(v, d) for v, d in zip(x, div_x)])
+    sy = np.array([sigma_osc_tensione(v, d) for v, d in zip(y, div_y)])
     return x, y, sx, sy
 
 
