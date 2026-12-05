@@ -49,7 +49,7 @@ def leggi(path, vout_max=None):
     div_x = df["Vin/div"].to_numpy()
     div_y = df["Vout/div"].to_numpy()
     # ultima colonna = simulazione (cerco per nome, altrimenti prendo l'ultima)
-    col_sim = "LTspice [V]" if "LTspice [V]" in df.columns else df.columns[-1]
+    col_sim = "LTspice[V]" if "LTspice[V]" in df.columns else df.columns[-1]
     ysim = df[col_sim].to_numpy(float)
     # misure con l'oscilloscopio: lettura e V/div nella stessa unita' (V)
     sx = np.array([sigma_osc_tensione(v, d) for v, d in zip(x, div_x)])
@@ -277,13 +277,13 @@ def grafici_sim(dati, ris, sims, out):
         ax[0, j].plot(x[i], ysim[i], "-s", ms=3,
                       label=rf"LTspice ($\chi^2$/ndof={c['chi2r']:.2f}, p={c['p']:.2f})")
         ax[0, j].set_title(nome)
-        ax[0, j].set_ylabel("|Vout| pp [V]")
+        ax[0, j].set_ylabel("|Vout| [V]")
         ax[0, j].legend(fontsize=8)
         ax[0, j].grid(alpha=.3)
 
         ax[1, j].errorbar(x, c["res"], yerr=c["sig"], fmt="o", ms=4, capsize=2)
         ax[1, j].axhline(0, color="k", lw=.8)
-        ax[1, j].set_xlabel("Vin pp [V]")
+        ax[1, j].set_xlabel("Vin [V]")
         ax[1, j].set_ylabel("dati − sim [V]")
         ax[1, j].grid(alpha=.3)
     fig.tight_layout()
