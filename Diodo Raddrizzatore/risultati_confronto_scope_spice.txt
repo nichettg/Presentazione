@@ -1,0 +1,74 @@
+
+======================================================================
+Von (raddrizzatore semplice)
+======================================================================
+Scope: N = 2500, dt = 20.0 us, V/div CH1 = 2, CH2 = 2, s/div = 0.005; modo = dc
+Fit sinusoide su Vin scope: f = 49.9989 Hz, A = 5.1054 V, offset = +0.0150 V
+Fit sinusoide su Vin sim  : f = 50.0000 Hz, A = 5.0000 V (colonne sim: Vin = V(n001), Vout = V(n002))
+Sfasamento temporale scope->sim: tau = 2.2992 ms (stima iniziale dalla fase: 2.2943 ms; 1 parametro libero nei chi2)
+Controllo regime sim: variazione della media di Vout tra ultimi due periodi = -0.000 mV
+
+--- Incertezze usate (funzioni di incertezze_sperimentali.py) ---
+sigma_osc_tensione CH1 (Vin) : a 0 V = 80.00 mV (solo lettura, 0.04*2 V/div); a 5.11 V = 100.76 mV
+sigma_osc_tensione CH2 (Vout): a 0 V = 80.00 mV (solo lettura, 0.04*2 V/div); a 2.32 V = 84.71 mV
+sigma_t = 5.77 us  [dt/sqrt(12) (quantizzazione del campionamento)]
+
+--- Bonta' del confronto punto a punto (nessun parametro del modello libero tranne tau) ---
+Vout [tutti i punti, N=2500]: chi2/ndof = 703.9/2499 = 0.28, p = 1
+Vout [1 punto ogni 10, N=250]: chi2/ndof = 63.7/249 = 0.26, p = 1
+      pull medio = +0.33 (t-test su media, decimato: p = 3.89e-27); KS pull vs N(0,1): p = 2.91e-43; test dei segni: z = -10.2, p = 2.73e-24
+Vout (solo conduzione, Vout_sim > 0.1 V) [tutti i punti, N=1302]: chi2/ndof = 532.9/1301 = 0.41, p = 1
+Vout (solo conduzione, Vout_sim > 0.1 V) [1 punto ogni 10, N=131]: chi2/ndof = 56.2/130 = 0.43, p = 1
+      pull medio = +0.50 (t-test su media, decimato: p = 1.76e-26); KS pull vs N(0,1): p = 1.14e-19; test dei segni: z = -0.9, p = 0.387
+Vin  [tutti i punti, N=2500]: chi2/ndof = 1962.1/2499 = 0.79, p = 1
+Vin  [1 punto ogni 10, N=250]: chi2/ndof = 188.7/249 = 0.76, p = 0.998
+      pull medio = +0.25 (t-test su media, decimato: p = 1.33e-05); KS pull vs N(0,1): p = 2.56e-06; test dei segni: z = -13.1, p = 3.75e-39
+  Nota: i campioni (sovracampionati e quantizzati) non sono indipendenti, quindi i p-value dei chi2 con tutti i punti sono solo indicativi; la versione decimata e' piu' affidabile.
+
+--- Grandezze derivate: scope vs LTspice ---
+Von = Vin - Vout al picco: scope = 0.48 ± 0.14 V, sim = 0.4612 V -> t = 0.13, p = 0.893 (compatibili)
+Vout al picco: scope = 4.555 ± 0.097 V, sim = 4.497 V -> t = 0.60, p = 0.546 (compatibili)
+Vout_pp: scope = 4.64 ± 0.097 V, sim = 4.539 V -> t = 1.04, p = 0.300 (compatibili)
+Ampiezza Vin (fit seno): scope = 5.105 ± 0.1 V, sim = 5 V -> t = 1.05, p = 0.296 (compatibili)
+  (dispersione dei campioni attorno al picco: std = 47.3 mV)
+
+--- Valori del logbook vs LTspice ---
+Von (cursori, logbook): 0.48 ± 0.08 V, sim = 0.4612 V -> t = 0.23, p = 0.815 (compatibili)
+Vout_pp (logbook): 4.72 ± 0.098 V, sim = 4.539 V -> t = 1.85, p = 0.065 (compatibili)
+
+======================================================================
+Ripple (C1 + RL, 50 Hz)
+======================================================================
+Scope: N = 2500, dt = 20.0 us, V/div CH1 = 2, CH2 = 0.05, s/div = 0.005; modo = ac
+Fit sinusoide su Vin scope: f = 50.0105 Hz, A = 5.0060 V, offset = -0.0231 V
+Fit sinusoide su Vin sim  : f = 50.0000 Hz, A = 5.0000 V (colonne sim: Vin = V(n001), Vout = V(n002))
+Sfasamento temporale scope->sim: tau = 0.7763 ms (stima iniziale dalla fase: 0.9645 ms; 1 parametro libero nei chi2)
+Controllo regime sim: variazione della media di Vout tra ultimi due periodi = -0.000 mV
+
+--- Incertezze usate (funzioni di incertezze_sperimentali.py) ---
+sigma_osc_tensione CH1 (Vin) : a 0 V = 80.00 mV (solo lettura, 0.04*2 V/div); a 5.01 V = 100.04 mV
+sigma_osc_tensione CH2 (Vout): a 0 V = 2.00 mV (solo lettura, 0.04*0.05 V/div); a 0.176 V = 2.91 mV
+sigma_t = 5.77 us  [dt/sqrt(12) (quantizzazione del campionamento)]
+Componenti (sigma_metrix): R1 = 68.04 ± 0.0279; RL = 5.5278 ± 0.00228; C1 = 43 ± 0.628 (kOhm, kOhm, uF); Reff = 5.112 ± 0.002 kOhm
+  incertezza relativa sul ripple simulato (ripple ~ 1/(f Reff C1), 1o ordine): 1.46 %
+
+--- Bonta' del confronto punto a punto (nessun parametro del modello libero tranne tau) ---
+Vout [tutti i punti, N=2500]: chi2/ndof = 157402.2/2499 = 62.99, p = 0
+Vout [1 punto ogni 10, N=250]: chi2/ndof = 15517.7/249 = 62.32, p = 0
+      pull medio = +0.23 (t-test su media, decimato: p = 0.276); KS pull vs N(0,1): p = 1.03e-31; test dei segni: z = -2.8, p = 0.00519
+Vin  [tutti i punti, N=2500]: chi2/ndof = 17336.5/2499 = 6.94, p = 0
+Vin  [1 punto ogni 10, N=250]: chi2/ndof = 1709.6/249 = 6.87, p = 6.03e-216
+      pull medio = +0.20 (t-test su media, decimato: p = 0.217); KS pull vs N(0,1): p = 3.96e-23; test dei segni: z = -14.1, p = 6.38e-45
+  Nota: i campioni (sovracampionati e quantizzati) non sono indipendenti, quindi i p-value dei chi2 con tutti i punti sono solo indicativi; la versione decimata e' piu' affidabile.
+
+--- Grandezze derivate: scope vs LTspice ---
+Ripple pp (grezzo, scope): scope = 0.352 ± 0.0047 V, sim = 0.3417 ± 0.005 V -> t = 1.51, p = 0.132 (compatibili)
+Ripple pp (smussato, scope): scope = 0.3163 ± 0.0043 V, sim = 0.3417 ± 0.005 V -> t = 3.86, p = 0.000 (NON compatibili)
+Ripple pp sim (ultimo periodo, risoluzione piena): scope = 0.352 ± 0.0047 V, sim = 0.3417 ± 0.005 V -> t = 1.50, p = 0.133 (compatibili)
+Ampiezza Vin (fit seno): scope = 5.006 ± 0.1 V, sim = 5 V -> t = 0.06, p = 0.952 (compatibili)
+
+--- Valori del logbook vs LTspice ---
+Ripple pp (logbook): 0.352 ± 0.0047 V, sim = 0.3417 V -> t = 1.51, p = 0.132 (compatibili)
+
+DC multimetro (logbook) = 3.860 ± 0.00081 V, DC simulata (media ultimo periodo) = 4.188 V -> t = 403.67, p = 0 (NON compatibili)
+  (sigma della sim non inclusa: dipende da parametri del diodo e da Rgen non propagati)

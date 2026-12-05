@@ -11,20 +11,17 @@ from incertezze_sperimentali import sigma_metrix, sigma_osc_tensione
 # ==================================================================
 DIR = "Amplificatore Differenze/"
 
+# Ogni file ha le colonne: Vin[V], Vin/div, Vout[V], Vout/div, LTspice [V]
+# (l'ultima e' il Vout simulato con LTspice in corrispondenza di quel Vin)
 FILES = {
     "A1 (invertente)":     DIR + "Data/invertente.tsv",
     "A2 (non invertente)": DIR + "Data/non_invertente.tsv",
     "AC (modo comune)":    DIR + "Data/comune.tsv",
 }
-SIM_FILES = {
-    "A1 (invertente)":     DIR + "Sim/sim_A1.txt",
-    "A2 (non invertente)": DIR + "Sim/sim_A2.txt",
-    "AC (modo comune)":    DIR + "Sim/sim_AC.txt",
-}
 
 OUT_TXT = DIR + "risultati_amplificatore_differenze.txt"
 OUT_FIT_PNG = DIR + "fit_amplificatore_differenze.png"
-OUT_SIM_PNG = "confronto_spice.png"
+OUT_SIM_PNG = DIR + "confronto_spice.png"
 
 # Resistenze [kOhm], misurate col Metrix MTX 3292 (valore, fondo scala dal logbook).
 # L'incertezza la calcola sigma_metrix (unita' = 1e3 perche' lavoriamo in kOhm).
@@ -35,14 +32,15 @@ R4, sR4 = 26.7, sigma_metrix(26.7, 100, "resistenza", 1e3)    # fondo scala 100 
 
 VOUT_MAX = 15          # soglia di saturazione [V]
 ALPHA = 0.05           # livello di significatività dei test
-CONFRONTO_SPICE = False  # True per includere il confronto con LTspice
+CONFRONTO_SPICE = True  # True per includere il confronto con LTspice (colonna "LTspice [V]")
 
 
 # ==================================================================
 # 1. LETTURA DATI
 # ==================================================================
 def leggi(path, vout_max=None):
-    """Legge un file di misure e restituisce x, y, sx, sy (incertezze strumentali)."""
+    """Legge un file di misure e restituisce x, y, sx, sy (incertezze strumentali)
+    e ysim (Vout simulato con LTspice negli stessi punti di Vin)."""
     df = pd.read_csv(path, sep="\t", decimal=",")
     if vout_max is not None:
         df = df[df["Vout[V]"].abs() <= vout_max]
@@ -50,24 +48,13 @@ def leggi(path, vout_max=None):
     y = df["Vout[V]"].to_numpy()
     div_x = df["Vin/div"].to_numpy()
     div_y = df["Vout/div"].to_numpy()
+    # ultima colonna = simulazione (cerco per nome, altrimenti prendo l'ultima)
+    col_sim = "LTspice [V]" if "LTspice [V]" in df.columns else df.columns[-1]
+    ysim = df[col_sim].to_numpy(float)
     # misure con l'oscilloscopio: lettura e V/div nella stessa unita' (V)
     sx = np.array([sigma_osc_tensione(v, d) for v, d in zip(x, div_x)])
     sy = np.array([sigma_osc_tensione(v, d) for v, d in zip(y, div_y)])
-    return x, y, sx, sy
-
-
-def carica_sim(path):
-    """Legge l'export di LTspice e restituisce S(Vpp_in) = |Vout(Vpp/2) - Vout(-Vpp/2)|."""
-    df = pd.read_csv(path, sep="\t")
-    v = df.iloc[:, 0].to_numpy(float)
-    vo = df.iloc[:, 1].to_numpy(float)
-    i = np.argsort(v)
-    v, vo = v[i], vo[i]
-
-    def S(vpp):
-        vpp = np.asarray(vpp, float)
-        return np.abs(np.interp(vpp / 2, v, vo) - np.interp(-vpp / 2, v, vo))
-    return S
+    return x, y, sx, sy, ysim
 
 
 # ==================================================================
@@ -131,12 +118,25 @@ def fit_odr(x, y, sx, sy):
     )
 
 
-def confronto_sim(x, y, sx, sy, S):
+def pendenza_sim(x, ysim):
+    """dVout_sim/dVin nei punti misurati (serve a propagare sx sulla simulazione).
+    Derivata numerica sui punti ordinati; se ci sono Vin ripetuti uso la pendenza di una retta."""
+    i = np.argsort(x)
+    xs, ys = x[i], ysim[i]
+    if len(xs) > 1 and np.all(np.diff(xs) > 0):
+        g = np.gradient(ys, xs)
+    else:
+        g = np.full_like(xs, np.polyfit(x, ysim, 1)[0])
+    out = np.empty_like(g)
+    out[i] = g
+    return out
+
+
+def confronto_sim(x, y, sx, sy, ysim):
     """Confronto dati - simulazione (nessun parametro libero, ndof = N)."""
-    h = 1e-4 * max(x.max(), 1e-9)
-    slope = (S(x + h) - S(x - h)) / (2 * h)
+    slope = pendenza_sim(x, ysim)
     sig = np.sqrt(sy**2 + (slope * sx)**2)
-    res = y - S(x)
+    res = y - ysim
     return dict(res=res, sig=sig, **_bonta(res / sig, len(x)))
 
 
@@ -268,12 +268,14 @@ def grafici_sim(dati, ris, sims, out):
     fig, ax = _figura(len(dati))
     for j, nome in enumerate(dati):
         x, y, sx, sy = dati[nome]
-        S, c = sims[nome], out[nome]
+        ysim, c = sims[nome], out[nome]
+        i = np.argsort(x)
         xx = np.linspace(0, x.max() * 1.05, 400)
 
         ax[0, j].errorbar(x, y, xerr=sx, yerr=sy, fmt="o", ms=4, capsize=2, label="dati")
         ax[0, j].plot(xx, ris[nome]["m"] * xx + ris[nome]["q"], "--", lw=1, label="fit ODR")
-        ax[0, j].plot(xx, S(xx), label=rf"LTspice ($\chi^2$/ndof={c['chi2r']:.2f}, p={c['p']:.2f})")
+        ax[0, j].plot(x[i], ysim[i], "-s", ms=3,
+                      label=rf"LTspice ($\chi^2$/ndof={c['chi2r']:.2f}, p={c['p']:.2f})")
         ax[0, j].set_title(nome)
         ax[0, j].set_ylabel("|Vout| pp [V]")
         ax[0, j].legend(fontsize=8)
@@ -295,13 +297,14 @@ def grafici_sim(dati, ris, sims, out):
 # ==================================================================
 def main():
     # --- calcolo ---
-    dati = {nome: leggi(p, VOUT_MAX) for nome, p in FILES.items()}
+    letti = {nome: leggi(p, VOUT_MAX) for nome, p in FILES.items()}
+    dati = {nome: v[:4] for nome, v in letti.items()}      # x, y, sx, sy
+    sims = {nome: v[4] for nome, v in letti.items()}       # Vout simulato
     ris = {nome: fit_odr(*d) for nome, d in dati.items()}
     att = valori_attesi()
     der = grandezze_derivate(ris)
 
     if CONFRONTO_SPICE:
-        sims = {nome: carica_sim(p) for nome, p in SIM_FILES.items()}
         out = {nome: confronto_sim(*dati[nome], sims[nome]) for nome in dati}
 
     # --- report su file ---

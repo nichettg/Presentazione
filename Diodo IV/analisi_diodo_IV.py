@@ -9,21 +9,21 @@ from incertezze_sperimentali import sigma_agilent, sigma_metrix
 # ==================================================================
 # CONFIGURAZIONE
 # ==================================================================
-DIR = "Diodo/"
+DIR = "Diodo IV/"
 FILE = DIR + "Data/IV.tsv"
 SIM_FILE = DIR + "Sim/sim_IV.txt"      # export LTspice: colonne V(D) [V], I(D) [A]
-OUT_TXT = DIR + "risultati_diodo_IV.txt"
-OUT_FIT_PNG = DIR + "fit_diodo_IV.png"
-OUT_SIM_PNG = DIR + "confronto_spice_diodo.png"
+OUT_TXT = DIR + "IV.txt"
+OUT_FIT_PNG = DIR + "IV.png"
+OUT_SIM_PNG = DIR + "IV_spice.png"
 
 ALPHA = 0.05
-CONFRONTO_SPICE = False     # True per includere il confronto con LTspice
+CONFRONTO_SPICE = True     # True per includere il confronto con LTspice
 SIM_PARAMETRI_LIBERI = 0    # 0 se la simulazione usa parametri NON ricavati dai dati
                             # (es. libreria); 2 se usa n e Is del fit
 
 # --- fisica -------------------------------------------------------
 KB_Q = 8.617333262e-2       # k_B/q  [mV/K]
-T, sT = 295.0, 3.0          # temperatura [K] e sua incertezza (DA SOSTITUIRE se misurata)
+T, sT = 293.0, 3.0          # temperatura [K] e sua incertezza (DA SOSTITUIRE se misurata)
 I0 = 1.0                    # unita' di riferimento per ln(I): 1 uA
 # voltmetro Agilent U1232A (Tab. 3.1: Zin = 11.18 MOhm sui range 600 mV e 6 V)
 R_VOLT, sR_VOLT = 11.18, 1.1   # [MOhm], incertezza assunta 10%
@@ -61,8 +61,8 @@ def leggi(path, correggi_voltmetro=False):
 def carica_sim(path):
     """Export LTspice (tab): V [V], I [A]  ->  ln(I/uA) in funzione di V [mV]."""
     df = pd.read_csv(path, sep="\t")
-    v = df.iloc[:, 0].to_numpy(float) * 1e3
-    i = df.iloc[:, 1].to_numpy(float) * 1e6
+    v = df.iloc[:, 1].to_numpy(float) * 1e3
+    i = df.iloc[:, 2].to_numpy(float) * 1e6
     ok = i > 0
     v, lni = v[ok], np.log(i[ok] / I0)
     o = np.argsort(v)
@@ -181,9 +181,6 @@ def report(f, nome_set, d, A, B, c=None):
 
     for r in (A, B):
         print(f"\n--- Modello {r['nome']} ---", file=f)
-        if "m" in r:
-            print(f"m = {r['m']:.5f} ± {r['sm']:.5f} 1/mV, q = {r['q']:.3f} ± {r['sq']:.3f}, "
-                  f"rho(m,q) = {r['rho']:.3f}", file=f)
         print(f"n  = {r['n']:.3f} ± {r['sn']:.3f}", file=f)
         print(f"Is = {r['Is']*1e9:.3f} ± {r['sIs']*1e9:.3f} nA", file=f)
         if r["Rs"] is not None:
@@ -222,7 +219,7 @@ def grafici_fit(d, A, B, sim=None, c=None):
                f"A: n={A['n']:.2f}±{A['sn']:.2f}, Is={A['Is']*1e9:.2f}±{A['sIs']*1e9:.2f} nA\n"
                rf"$\chi^2$/ndof={A['chi2r']:.2f}, p={A['p']:.2f}")
     ax[0].plot(V, I0 * np.exp(B["I_of_V"](V)), "--", label=
-               f"B: n={B['n']:.2f}±{B['sn']:.2f}, Rs={B['Rs']:.1f}±{B['sRs']:.1f} Ω\n"
+               f"B: n={B['n']:.2f}±{B['sn']:.2f}, Is={B['Is']*1e9:.2f}±{B['sIs']*1e9:.2f} nA, Rs={B['Rs']:.1f}±{B['sRs']:.1f} Ω\n"
                rf"$\chi^2$/ndof={B['chi2r']:.2f}, p={B['p']:.2f}")
     if sim:
         ax[0].plot(V, I0 * np.exp(sim(V)), ":", color="k", label="LTspice")
