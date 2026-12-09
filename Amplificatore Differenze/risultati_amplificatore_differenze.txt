@@ -5,14 +5,14 @@ A1 (invertente): m = 3.806 ± 0.091, q = -0.093 ± 0.044 V, rho = -0.77
 A2 (non invertente): m = 3.723 ± 0.16, q = 0.12 ± 0.17 V, rho = -0.90
   chi2/ndof = 1.00/4 = 0.25, p = 0.910  (ODR info = 1)
   intercetta vs 0: t = 0.71, p = 0.480 -> compatibili (alpha = 0.05)
-AC (modo comune): m = 0.1395 ± 0.055, q = -0.0129 ± 0.053 V, rho = -0.84
-  chi2/ndof = 0.01/5 = 0.00, p = 1.000  (ODR info = 1)
-  intercetta vs 0: t = 0.24, p = 0.809 -> compatibili (alpha = 0.05)
+AC (modo comune): m = 0.1381 ± 0.013, q = -0.0109 ± 0.0094 V, rho = -0.77
+  chi2/ndof = 0.18/5 = 0.04, p = 0.999  (ODR info = 1)
+  intercetta vs 0: t = 1.17, p = 0.244 -> compatibili (alpha = 0.05)
 
 === CONFRONTO DATI vs LTspice ===
 A1 (invertente): chi2/ndof = 28.49/7 = 4.07, p = 0.000 -> NON compatibili; pull medio = -1.64
 A2 (non invertente): chi2/ndof = 1.09/6 = 0.18, p = 0.982 -> compatibili; pull medio = -0.26
-AC (modo comune): chi2/ndof = 18.03/7 = 2.58, p = 0.012 -> NON compatibili; pull medio = +1.49
+AC (modo comune): chi2/ndof = 401.93/7 = 57.42, p = 0.000 -> NON compatibili; pull medio = +7.23
 
 === COMPATIBILITÀ CON I VALORI ATTESI ===
 |A1| = 3.806 ± 0.091   atteso 3.941 ± 0.0024
@@ -24,6 +24,6 @@ AC (modo comune): chi2/ndof = 18.03/7 = 2.58, p = 0.012 -> NON compatibili; pull
 === GRANDEZZE DERIVATE ===
 AD = (|A1|+|A2|)/2 = 3.764 ± 0.091   atteso 3.94 ± 0.0021
   AD vs atteso: t = 1.92, p = 0.055 -> compatibili (alpha = 0.05)
-AC = 0.139 ± 0.055
-  AC vs 0: t = 2.55, p = 0.011 -> NON compatibili (alpha = 0.05)
-CMRR = 27 ± 11  ->  28.6 ± 3.4 dB
+AC = 0.138 ± 0.013
+  AC vs 0: t = 10.47, p = 0.000 -> NON compatibili (alpha = 0.05)
+CMRR = 27.3 ± 2.7  ->  28.7 ± 0.9 dB

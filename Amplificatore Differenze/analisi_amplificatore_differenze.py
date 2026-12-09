@@ -6,13 +6,18 @@ from scipy.stats import chi2, norm
 
 from incertezze_sperimentali import sigma_metrix, sigma_osc_tensione
 
+# Stile adatto a una presentazione
+plt.rcParams.update({
+    "font.size": 14, "axes.titlesize": 18, "axes.labelsize": 15,
+    "legend.fontsize": 12, "xtick.labelsize": 13, "ytick.labelsize": 13,
+})
+
 # ==================================================================
 # CONFIGURAZIONE
 # ==================================================================
 DIR = "Amplificatore Differenze/"
 
 # Ogni file ha le colonne: Vin[V], Vin/div, Vout[V], Vout/div, LTspice [V]
-# (l'ultima e' il Vout simulato con LTspice in corrispondenza di quel Vin)
 FILES = {
     "A1 (invertente)":     DIR + "Data/invertente.tsv",
     "A2 (non invertente)": DIR + "Data/non_invertente.tsv",
@@ -20,11 +25,12 @@ FILES = {
 }
 
 OUT_TXT = DIR + "risultati_amplificatore_differenze.txt"
-OUT_FIT_PNG = DIR + "fit_amplificatore_differenze.png"
-OUT_SIM_PNG = DIR + "confronto_spice.png"
+OUT_PNG = {                      # una figura per ciascun blocco
+    "A1 (invertente)":     DIR + "grafico_A1.png",
+    "A2 (non invertente)": DIR + "grafico_A2.png",
+    "AC (modo comune)":    DIR + "grafico_AC.png",
+}
 
-# Resistenze [kOhm], misurate col Metrix MTX 3292 (valore, fondo scala dal logbook).
-# L'incertezza la calcola sigma_metrix (unita' = 1e3 perche' lavoriamo in kOhm).
 R1, sR1 = 6.8,  sigma_metrix(6.8,  10,  "resistenza", 1e3)    # fondo scala 10 kOhm
 Rf, sRf = 26.8, sigma_metrix(26.8, 100, "resistenza", 1e3)    # fondo scala 100 kOhm
 R3, sR3 = 6.8,  sigma_metrix(6.8,  10,  "resistenza", 1e3)    # fondo scala 10 kOhm
@@ -32,15 +38,13 @@ R4, sR4 = 26.7, sigma_metrix(26.7, 100, "resistenza", 1e3)    # fondo scala 100 
 
 VOUT_MAX = 15          # soglia di saturazione [V]
 ALPHA = 0.05           # livello di significatività dei test
-CONFRONTO_SPICE = True  # True per includere il confronto con LTspice (colonna "LTspice [V]")
 
 
 # ==================================================================
 # 1. LETTURA DATI
 # ==================================================================
 def leggi(path, vout_max=None):
-    """Legge un file di misure e restituisce x, y, sx, sy (incertezze strumentali)
-    e ysim (Vout simulato con LTspice negli stessi punti di Vin)."""
+    """Restituisce x, y, sx, sy (incertezze strumentali) e ysim (LTspice)."""
     df = pd.read_csv(path, sep="\t", decimal=",")
     if vout_max is not None:
         df = df[df["Vout[V]"].abs() <= vout_max]
@@ -48,10 +52,8 @@ def leggi(path, vout_max=None):
     y = df["Vout[V]"].to_numpy()
     div_x = df["Vin/div"].to_numpy()
     div_y = df["Vout/div"].to_numpy()
-    # ultima colonna = simulazione (cerco per nome, altrimenti prendo l'ultima)
     col_sim = "LTspice[V]" if "LTspice[V]" in df.columns else df.columns[-1]
     ysim = df[col_sim].to_numpy(float)
-    # misure con l'oscilloscopio: lettura e V/div nella stessa unita' (V)
     sx = np.array([sigma_osc_tensione(v, d) for v, d in zip(x, div_x)])
     sy = np.array([sigma_osc_tensione(v, d) for v, d in zip(y, div_y)])
     return x, y, sx, sy, ysim
@@ -84,12 +86,9 @@ def _esito(p, alpha=ALPHA):
 
 
 # ==================================================================
-# 3. CALCOLO (nessuna stampa, nessun grafico)
-#    Ogni funzione restituisce un dizionario di risultati con le
-#    stesse chiavi di bontà: chi2, ndof, chi2r, p, pull.
+# 3. CALCOLO
 # ==================================================================
 def _bonta(pull, ndof):
-    """Chi2 e p-value a partire dai pull."""
     c2 = float(np.sum(pull**2))
     return dict(pull=pull, chi2=c2, ndof=ndof, chi2r=c2 / ndof, p=chi2.sf(c2, ndof))
 
@@ -101,8 +100,8 @@ def fit_odr(x, y, sx, sy):
     out = odr.ODR(odr.RealData(x, y, sx=sx, sy=sy), modello, beta0=[m0, q0]).run()
 
     ndof = len(x) - 2
-    cov = out.cov_beta                       # NON scalata
-    scala = max(1.0, np.sqrt(out.res_var))   # scala solo se chi2_rid > 1
+    cov = out.cov_beta
+    scala = max(1.0, np.sqrt(out.res_var))
     s = np.sqrt(np.diag(cov)) * scala
     m, q = out.beta
 
@@ -119,8 +118,7 @@ def fit_odr(x, y, sx, sy):
 
 
 def pendenza_sim(x, ysim):
-    """dVout_sim/dVin nei punti misurati (serve a propagare sx sulla simulazione).
-    Derivata numerica sui punti ordinati; se ci sono Vin ripetuti uso la pendenza di una retta."""
+    """dVout_sim/dVin nei punti misurati (per propagare sx sulla simulazione)."""
     i = np.argsort(x)
     xs, ys = x[i], ysim[i]
     if len(xs) > 1 and np.all(np.diff(xs) > 0):
@@ -141,7 +139,6 @@ def confronto_sim(x, y, sx, sy, ysim):
 
 
 def valori_attesi():
-    """Guadagni attesi dai valori nominali delle resistenze."""
     R = [R1, Rf, R3, R4]
     sR = [sR1, sRf, sR3, sR4]
     A1 = propaga(lambda v: v[1] / v[0], [R1, Rf], [sR1, sRf])
@@ -151,7 +148,6 @@ def valori_attesi():
 
 
 def grandezze_derivate(ris):
-    """A1, A2, AD, AC e (se possibile) CMRR a partire dai fit."""
     k1, k2, kc = ris.values()
     A1, sA1 = abs(k1["m"]), k1["sm"]
     A2, sA2 = abs(k2["m"]), k2["sm"]
@@ -171,8 +167,7 @@ def grandezze_derivate(ris):
 
 
 # ==================================================================
-# 4. REPORT TESTUALE (tutto su file)
-#    Una funzione per sezione, tutte con la stessa firma (f, ...).
+# 4. REPORT TESTUALE
 # ==================================================================
 def _riga_test(f, nome, t, p):
     print(f"  {nome}: t = {t:.2f}, p = {p:.3f} -> {_esito(p)} (alpha = {ALPHA})", file=f)
@@ -229,96 +224,66 @@ def report_derivate(f, der, att):
 
 
 # ==================================================================
-# 5. GRAFICI
-#    Stessa impalcatura (dati + modello in alto, residui in basso).
+# 5. GRAFICI: una figura per blocco, 3 pannelli
+#    (1) dati + fit + LTspice   (2) pull del fit   (3) residui dati - sim
 # ==================================================================
-def _figura(n):
-    return plt.subplots(2, n, figsize=(5 * n, 6), squeeze=False,
-                        gridspec_kw={"height_ratios": [3, 1]})
+def grafico_blocco(nome, d, ysim, r, c, path):
+    x, y, sx, sy = d
+    i = np.argsort(x)
+    xx = np.linspace(min(0, x.min()), x.max() * 1.05, 400)
 
+    fig, ax = plt.subplots(3, 1, figsize=(12, 8), sharex=True,
+                           gridspec_kw={"height_ratios": [3, 1, 1], "hspace": 0.08})
 
-def grafici_fit(dati, ris):
-    fig, ax = _figura(len(dati))
-    for j, nome in enumerate(dati):
-        x, y, sx, sy = dati[nome]
-        r = ris[nome]
-        xx = np.linspace(min(0, x.min()), x.max() * 1.05, 200)
+    # --- pannello 1: dati, fit, LTspice ---
+    ax[0].errorbar(x, y, xerr=sx, yerr=sy, fmt="o", ms=5, capsize=3, label="dati")
+    ax[0].plot(xx, r["m"] * xx + r["q"], "--", lw=1.5, label=(
+        f"fit: m = {r['m']:.4g} ± {r['sm']:.1g}, q = {r['q']:.2g} ± {r['sq']:.1g} V\n"
+        rf"$\chi^2$/ndof = {r['chi2r']:.2f}, p = {r['p']:.2f}"))
+    ax[0].scatter(x[i], ysim[i], s=50, marker="s", color="green",
+              label=rf"LTspice ($\chi^2$/ndof = {c['chi2r']:.2f}, p = {c['p']:.2f})")
+    ax[0].set_title(nome)
+    ax[0].set_ylabel("Vout [V]")
+    ax[0].legend()
+    ax[0].grid(alpha=.3)
 
-        ax[0, j].errorbar(x, y, xerr=sx, yerr=sy, fmt="o", ms=4, capsize=2, label="dati")
-        ax[0, j].plot(xx, r["m"] * xx + r["q"], label=(
-            f"fit: m={r['m']:.4g}±{r['sm']:.1g}\n"
-            rf"$\chi^2$/ndof={r['chi2r']:.2f}, p={r['p']:.2f}"))
-        ax[0, j].set_title(nome)
-        ax[0, j].set_ylabel("Vout [V]")
-        ax[0, j].legend()
-        ax[0, j].grid(alpha=.3)
+    # --- pannello 2: residui del fit (normalizzati) ---
+    ax[1].axhline(0, color="k", lw=.8)
+    #ax[1].axhspan(-1, 1, color="gray", alpha=.2)
+    ax[1].plot(x, r["pull"], "o", color="orange")
+    ax[1].set_ylabel("residui fit\n/ σ_eff")
+    ax[1].grid(alpha=.3)
 
-        ax[1, j].axhline(0, color="k", lw=.8)
-        ax[1, j].axhspan(-1, 1, color="gray", alpha=.2)
-        ax[1, j].plot(x, r["pull"], "o")
-        ax[1, j].set_xlabel("Vin [V]")
-        ax[1, j].set_ylabel("residui / σ_eff")
-        ax[1, j].grid(alpha=.3)
-    fig.tight_layout()
-    fig.savefig(OUT_FIT_PNG, dpi=200)
-    plt.show()
+    # --- pannello 3: residui dati - LTspice ---
+    ax[2].errorbar(x, c["res"], yerr=c["sig"], fmt="o", ms=5, capsize=3, color="green")
+    ax[2].axhline(0, color="k", lw=.8)
+    ax[2].set_ylabel("dati − sim [V]")
+    ax[2].set_xlabel("Vin [V]")
+    ax[2].grid(alpha=.3)
 
-
-def grafici_sim(dati, ris, sims, out):
-    fig, ax = _figura(len(dati))
-    for j, nome in enumerate(dati):
-        x, y, sx, sy = dati[nome]
-        ysim, c = sims[nome], out[nome]
-        i = np.argsort(x)
-        xx = np.linspace(0, x.max() * 1.05, 400)
-
-        ax[0, j].errorbar(x, y, xerr=sx, yerr=sy, fmt="o", ms=4, capsize=2, label="dati")
-        ax[0, j].plot(xx, ris[nome]["m"] * xx + ris[nome]["q"], "--", lw=1, label="fit ODR")
-        ax[0, j].plot(x[i], ysim[i], "-s", ms=3,
-                      label=rf"LTspice ($\chi^2$/ndof={c['chi2r']:.2f}, p={c['p']:.2f})")
-        ax[0, j].set_title(nome)
-        ax[0, j].set_ylabel("|Vout| [V]")
-        ax[0, j].legend(fontsize=8)
-        ax[0, j].grid(alpha=.3)
-
-        ax[1, j].errorbar(x, c["res"], yerr=c["sig"], fmt="o", ms=4, capsize=2)
-        ax[1, j].axhline(0, color="k", lw=.8)
-        ax[1, j].set_xlabel("Vin [V]")
-        ax[1, j].set_ylabel("dati − sim [V]")
-        ax[1, j].grid(alpha=.3)
-    fig.tight_layout()
-    fig.savefig(OUT_SIM_PNG, dpi=200)
-    plt.show()
+    fig.savefig(path, dpi=200, bbox_inches="tight")
 
 
 # ==================================================================
 # 6. ANALISI COMPLETA
-#    Schema unico: calcolo -> report -> grafici, per ogni blocco.
 # ==================================================================
 def main():
-    # --- calcolo ---
     letti = {nome: leggi(p, VOUT_MAX) for nome, p in FILES.items()}
     dati = {nome: v[:4] for nome, v in letti.items()}      # x, y, sx, sy
     sims = {nome: v[4] for nome, v in letti.items()}       # Vout simulato
     ris = {nome: fit_odr(*d) for nome, d in dati.items()}
+    out = {nome: confronto_sim(*dati[nome], sims[nome]) for nome in dati}
     att = valori_attesi()
     der = grandezze_derivate(ris)
 
-    if CONFRONTO_SPICE:
-        out = {nome: confronto_sim(*dati[nome], sims[nome]) for nome in dati}
-
-    # --- report su file ---
     with open(OUT_TXT, "w", encoding="utf-8") as f:
         report_fit(f, ris)
-        if CONFRONTO_SPICE:
-            report_confronto_sim(f, out)
+        report_confronto_sim(f, out)
         report_attesi(f, der, att)
         report_derivate(f, der, att)
 
-    # --- grafici ---
-    if CONFRONTO_SPICE:
-        grafici_sim(dati, ris, sims, out)
-    grafici_fit(dati, ris)
+    for nome in dati:
+        grafico_blocco(nome, dati[nome], sims[nome], ris[nome], out[nome], OUT_PNG[nome])
 
 
 if __name__ == "__main__":

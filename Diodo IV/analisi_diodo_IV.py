@@ -6,6 +6,12 @@ from scipy.stats import chi2, norm
 
 from incertezze_sperimentali import sigma_agilent, sigma_metrix
 
+# Stile adatto a una presentazione
+plt.rcParams.update({
+    "font.size": 14, "axes.titlesize": 18, "axes.labelsize": 15,
+    "legend.fontsize": 11, "xtick.labelsize": 13, "ytick.labelsize": 13,
+})
+
 # ==================================================================
 # CONFIGURAZIONE
 # ==================================================================
@@ -13,11 +19,10 @@ DIR = "Diodo IV/"
 FILE = DIR + "Data/IV.tsv"
 SIM_FILE = DIR + "Sim/sim_IV.txt"      # export LTspice: colonne V(D) [V], I(D) [A]
 OUT_TXT = DIR + "IV.txt"
-OUT_FIT_PNG = DIR + "IV.png"
-OUT_SIM_PNG = DIR + "IV_spice.png"
+OUT_PNG_RAW = DIR + "IV_grezzi.png"
+OUT_PNG_COR = DIR + "IV_corretti.png"
 
 ALPHA = 0.05
-CONFRONTO_SPICE = True     # True per includere il confronto con LTspice
 SIM_PARAMETRI_LIBERI = 0    # 0 se la simulazione usa parametri NON ricavati dai dati
                             # (es. libreria); 2 se usa n e Is del fit
 
@@ -29,7 +34,6 @@ I0 = 1.0                    # unita' di riferimento per ln(I): 1 uA
 R_VOLT, sR_VOLT = 11.18, 1.1   # [MOhm], incertezza assunta 10%
 
 # Strumenti usati (dal logbook): tensione -> Agilent, corrente -> Metrix.
-# Le incertezze si calcolano con incertezze_strumenti.py (nessuna costante qui).
 
 # riferimento (modello SPICE standard 1N4148 di LTspice)
 N_RIF, IS_RIF = 1.752, 2.52e-9
@@ -201,85 +205,74 @@ def report(f, nome_set, d, A, B, c=None):
     dchi = A["chi2"] - B["chi2"]
     print(f"Delta chi2 (A-B) = {dchi:.2f}, 1 dof aggiuntivo -> p = {chi2.sf(max(dchi,0),1):.3f}"
           " (p piccolo => Rs migliora significativamente il fit)", file=f)
-    if c:
-        print(f"\nConfronto con LTspice: chi2/ndof = {c['chi2']:.2f}/{c['ndof']} = "
-              f"{c['chi2r']:.2f}, p = {c['p']:.3f}", file=f)
+    print(f"\nConfronto con LTspice: chi2/ndof = {c['chi2']:.2f}/{c['ndof']} = "
+          f"{c['chi2r']:.2f}, p = {c['p']:.3f}", file=f)
 
 
 # ==================================================================
-# 5. GRAFICI
+# 5. GRAFICI: una figura per set di dati, 3 pannelli
+#    (1) dati + fit A, B + LTspice   (2) pull dei fit   (3) residui dati - sim
 # ==================================================================
-def grafici_fit(d, A, B, sim=None, c=None):
-    fig, ax = plt.subplots(2, 1, figsize=(7, 7), gridspec_kw={"height_ratios": [3, 1]},
-                           sharex=True)
+def grafico(titolo, d, A, B, sim, c, path):
     V = np.linspace(d["V"].min() * 0.9, d["V"].max() * 1.03, 400)
-    ax[0].errorbar(d["V"], d["I"], xerr=d["sV"], yerr=d["sI"], fmt="o", ms=4,
-                   capsize=2, label="dati")
-    ax[0].plot(V, I0 * np.exp(A["modello"](V)), label=
-               f"A: n={A['n']:.2f}±{A['sn']:.2f}, Is={A['Is']*1e9:.2f}±{A['sIs']*1e9:.2f} nA\n"
-               rf"$\chi^2$/ndof={A['chi2r']:.2f}, p={A['p']:.2f}")
-    ax[0].plot(V, I0 * np.exp(B["I_of_V"](V)), "--", label=
-               f"B: n={B['n']:.2f}±{B['sn']:.2f}, Is={B['Is']*1e9:.2f}±{B['sIs']*1e9:.2f} nA, Rs={B['Rs']:.1f}±{B['sRs']:.1f} Ω\n"
-               rf"$\chi^2$/ndof={B['chi2r']:.2f}, p={B['p']:.2f}")
-    if sim:
-        ax[0].plot(V, I0 * np.exp(sim(V)), ":", color="k", label="LTspice")
+
+    fig, ax = plt.subplots(3, 1, figsize=(12, 8), sharex=True,
+                           gridspec_kw={"height_ratios": [3, 1, 1], "hspace": 0.08})
+
+    # --- pannello 1: dati, fit A, fit B, LTspice ---
+    ax[0].errorbar(d["V"], d["I"], xerr=d["sV"], yerr=d["sI"], fmt="o", ms=5,
+                   capsize=3, label="dati")
+    ax[0].plot(V, I0 * np.exp(A["modello"](V)), color="orange", lw=1.8, label=
+               f"A: n = {A['n']:.2f}±{A['sn']:.2f}, "
+               f"Is = {A['Is']*1e9:.1f}±{A['sIs']*1e9:.1f} nA\n"
+               rf"$\chi^2$/ndof = {A['chi2r']:.2f}, p = {A['p']:.2f}")
+    ax[0].plot(V, I0 * np.exp(B["I_of_V"](V)), "--", color="green", lw=1.8, label=
+               f"B: n = {B['n']:.2f}±{B['sn']:.2f}, "
+               f"Is = {B['Is']*1e9:.1f}±{B['sIs']*1e9:.1f} nA,\n"
+               f"Rs = {B['Rs']:.1f}±{B['sRs']:.1f} Ω, "
+               rf"$\chi^2$/ndof = {B['chi2r']:.2f}, p = {B['p']:.2f}")
+    ax[0].plot(V, I0 * np.exp(sim(V)), ":", color="k", lw=2,
+               label=rf"LTspice ($\chi^2$/ndof = {c['chi2r']:.2f}, p = {c['p']:.2f})")
     ax[0].set_yscale("log")
+    ax[0].set_title(titolo)
     ax[0].set_ylabel(r"$I_D$ [µA]")
-    ax[0].legend(fontsize=8)
+    ax[0].legend(loc="upper left")
     ax[0].grid(alpha=.3, which="both")
 
-    ax[1].axhspan(-1, 1, color="gray", alpha=.2)
+    # --- pannello 2: residui dei fit (normalizzati) ---
     ax[1].axhline(0, color="k", lw=.8)
-    ax[1].plot(d["V"], A["pull"], "o", label="A")
-    ax[1].plot(d["V"], B["pull"], "s", mfc="none", label="B")
-    ax[1].set_xlabel(r"$V_D$ [mV]")
-    ax[1].set_ylabel("residui / σ_eff")
-    ax[1].legend(fontsize=8)
+    ax[1].plot(d["V"], A["pull"], "o", label="A", color="orange")
+    ax[1].plot(d["V"], B["pull"], "s", mfc="none", label="B", color="green")
+    ax[1].set_ylabel("residui fit\n/ σ_eff")
+    ax[1].legend(loc="best", ncol=2)
     ax[1].grid(alpha=.3)
-    fig.tight_layout()
-    fig.savefig(OUT_FIT_PNG, dpi=200)
 
+    # --- pannello 3: residui dati - LTspice ---
+    ax[2].errorbar(d["V"], c["res"], yerr=c["sig"], fmt="o", ms=5, capsize=3)
+    ax[2].axhline(0, color="k", lw=.8)
+    ax[2].set_xlabel(r"$V_D$ [mV]")
+    ax[2].set_ylabel(r"$\ln(I_{dati}/I_{sim})$")
+    ax[2].grid(alpha=.3)
 
-def grafico_sim(d, sim, c):
-    fig, ax = plt.subplots(2, 1, figsize=(7, 7), gridspec_kw={"height_ratios": [3, 1]},
-                           sharex=True)
-    V = np.linspace(d["V"].min() * 0.9, d["V"].max() * 1.03, 400)
-    ax[0].errorbar(d["V"], d["I"], xerr=d["sV"], yerr=d["sI"], fmt="o", ms=4, capsize=2,
-                   label="dati")
-    ax[0].plot(V, I0 * np.exp(sim(V)), label=
-               rf"LTspice ($\chi^2$/ndof={c['chi2r']:.2f}, p={c['p']:.2f})")
-    ax[0].set_yscale("log")
-    ax[0].set_ylabel(r"$I_D$ [µA]")
-    ax[0].legend()
-    ax[0].grid(alpha=.3, which="both")
-    ax[1].errorbar(d["V"], c["res"], yerr=c["sig"], fmt="o", ms=4, capsize=2)
-    ax[1].axhline(0, color="k", lw=.8)
-    ax[1].set_xlabel(r"$V_D$ [mV]")
-    ax[1].set_ylabel(r"$\ln(I_{dati}/I_{sim})$")
-    ax[1].grid(alpha=.3)
-    fig.tight_layout()
-    fig.savefig(OUT_SIM_PNG, dpi=200)
+    fig.savefig(path, dpi=200, bbox_inches="tight")
 
 
 # ==================================================================
 # 6. MAIN
 # ==================================================================
 def main():
-    d_raw = leggi(FILE, False)
-    d_cor = leggi(FILE, True)
-    sim = carica_sim(SIM_FILE) if CONFRONTO_SPICE else None
+    sim = carica_sim(SIM_FILE)
+    sets = [("DATI GREZZI", "Diodo 1N4148 – dati grezzi", leggi(FILE, False), OUT_PNG_RAW),
+            ("CORRETTI per corrente nel voltmetro",
+             "Diodo 1N4148 – dati corretti (corrente nel voltmetro)",
+             leggi(FILE, True), OUT_PNG_COR)]
 
     with open(OUT_TXT, "w", encoding="utf-8") as f:
-        for nome, d in [("DATI GREZZI", d_raw),
-                        ("CORRETTI per corrente nel voltmetro", d_cor)]:
+        for nome, titolo, d, path in sets:
             A, B = fit_exp(d), fit_rs(d)
-            c = confronto_sim(d, sim) if sim else None
+            c = confronto_sim(d, sim)
             report(f, nome, d, A, B, c)
-            if d is d_raw:                       # grafici sui dati grezzi
-                grafici_fit(d, A, B, sim, c)
-                if sim:
-                    grafico_sim(d, sim, c)
-    plt.show()
+            grafico(titolo, d, A, B, sim, c, path)
 
 
 if __name__ == "__main__":
