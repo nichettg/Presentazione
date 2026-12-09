@@ -82,8 +82,8 @@ def sigma_metrix(lettura, fondo_scala, tipo, unita=1):
 # ---------------------------------------------------------------
 def sigma_osc_tensione(lettura, volt_per_div):
     """lettura e volt_per_div nella stessa unita' (es. entrambi in V o entrambi in mV)."""
-    sigma_lettura = 0.04 * volt_per_div       # 1/10 di divisione (cursori + rumore)
-    sigma_guadagno = 0.012 * abs(lettura)     # 3% della lettura
+    sigma_lettura = 1/10 * 1/sqrt(3) * volt_per_div       # 1/10 di divisione (cursori + rumore)
+    sigma_guadagno = 0.03 * 1/sqrt(3) * abs(lettura)     # 3% della lettura
     return hypot(sigma_lettura, sigma_guadagno)
 
 
