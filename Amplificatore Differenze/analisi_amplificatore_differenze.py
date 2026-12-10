@@ -238,10 +238,10 @@ def grafico_blocco(nome, d, ysim, r, c, path):
     # --- pannello 1: dati, fit, LTspice ---
     ax[0].errorbar(x, y, xerr=sx, yerr=sy, fmt="o", ms=5, capsize=3, label="dati")
     ax[0].plot(xx, r["m"] * xx + r["q"], "--", lw=1.5, label=(
-        f"fit: m = {r['m']:.4g} ± {r['sm']:.1g}, q = {r['q']:.2g} ± {r['sq']:.1g} V\n"
+        f"fit: m = {r['m']:.3g} ± {r['sm']:.1g}, q = {r['q']:.2g} ± {r['sq']:.1g} V\n"
         rf"$\chi^2$/ndof = {r['chi2r']:.2f}, p = {r['p']:.2f}"))
     ax[0].scatter(x[i], ysim[i], s=50, marker="s", color="green",
-              label=rf"LTspice ($\chi^2$/ndof = {c['chi2r']:.2f}, p = {c['p']:.2f})")
+              label=rf"LTspice ($\chi^2$/ndof = {c['chi2r']:.2f}, p = {c['p']:.2g})")
     ax[0].set_title(nome)
     ax[0].set_ylabel("Vout [V]")
     ax[0].legend()
