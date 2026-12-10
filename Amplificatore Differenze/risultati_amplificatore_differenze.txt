@@ -10,9 +10,9 @@ AC (modo comune): m = 0.1381 ± 0.013, q = -0.0109 ± 0.0094 V, rho = -0.77
   intercetta vs 0: t = 1.17, p = 0.244 -> compatibili (alpha = 0.05)
 
 === CONFRONTO DATI vs LTspice ===
-A1 (invertente): chi2/ndof = 28.49/7 = 4.07, p = 0.000 -> NON compatibili; pull medio = -1.64
-A2 (non invertente): chi2/ndof = 1.09/6 = 0.18, p = 0.982 -> compatibili; pull medio = -0.26
-AC (modo comune): chi2/ndof = 401.93/7 = 57.42, p = 0.000 -> NON compatibili; pull medio = +7.23
+A1 (invertente): chi2/ndof = 27.58/7 = 3.94, p = 0.000 -> NON compatibili; pull medio = -1.72
+A2 (non invertente): chi2/ndof = 3.95/6 = 0.66, p = 0.683 -> compatibili; pull medio = -0.59
+AC (modo comune): chi2/ndof = 403.64/7 = 57.66, p = 0.000 -> NON compatibili; pull medio = +7.24
 
 === COMPATIBILITÀ CON I VALORI ATTESI ===
 |A1| = 3.806 ± 0.091   atteso 3.941 ± 0.0024
