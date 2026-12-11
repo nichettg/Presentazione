@@ -222,11 +222,37 @@ def report_derivate(f, der, att):
         print("AC compatibile con 0: la misura dà solo un limite inferiore.", file=f)
         print(f"CMRR > {c['lim']:.3g}  ->  > {c['db']:.1f} dB (circa 95%)", file=f)
 
+def report_pull(f, ris, dati):
+    print("\n=== PULL DEI DATI RISPETTO AL FIT ===", file=f)
+    for nome, r in ris.items():
+        x = dati[nome][0]
+        p = r["pull"]
+        k = np.argmax(np.abs(p))
+        print(f"{nome}: pull medio = {p.mean():+.2f}, rms = {np.sqrt(np.mean(p**2)):.2f}, "
+              f"max|pull| = {abs(p[k]):.2f} (Vin = {x[k]:.3g} V), "
+              f"punti con |pull|>2: {int(np.sum(np.abs(p) > 2))}/{len(p)}", file=f)
+        for xi, pi in zip(x, p):
+            print(f"    Vin = {xi:9.4g} V   pull = {pi:+.2f}", file=f)
+
 
 # ==================================================================
 # 5. GRAFICI: una figura per blocco, 3 pannelli
 #    (1) dati + fit + LTspice   (2) pull del fit   (3) residui dati - sim
 # ==================================================================
+
+import math
+
+def fmt(v, s):
+    """Formatta v ± s con s a una cifra significativa e v con gli stessi decimali."""
+    if s == 0 or not math.isfinite(s):
+        return f"{v:g} ± {s:g}"
+    exp = math.floor(math.log10(abs(s)))
+    s_r = round(s, -exp)
+    # l'arrotondamento può portare a 10 (es. 0.096 -> 0.10): ricalcola l'esponente
+    exp = math.floor(math.log10(abs(s_r)))
+    dec = max(0, -exp)
+    return f"{v:.{dec}f} ± {s_r:.{dec}f}"
+
 def grafico_blocco(nome, d, ysim, r, c, path):
     x, y, sx, sy = d
     i = np.argsort(x)
@@ -238,7 +264,7 @@ def grafico_blocco(nome, d, ysim, r, c, path):
     # --- pannello 1: dati, fit, LTspice ---
     ax[0].errorbar(x, y, xerr=sx, yerr=sy, fmt="o", ms=5, capsize=3, label="dati")
     ax[0].plot(xx, r["m"] * xx + r["q"], "--", lw=1.5, label=(
-        f"fit: m = {r['m']:.3g} ± {r['sm']:.1g}, q = {r['q']:.2g} ± {r['sq']:.1g} V\n"
+        f"fit: m = {fmt(r['m'], r['sm'])}, q = {fmt(r['q'], r['sq'])} V\n"
         rf"$\chi^2$/ndof = {r['chi2r']:.2f}, p = {r['p']:.2f}"))
     ax[0].scatter(x[i], ysim[i], s=50, marker="s", color="green",
               label=rf"LTspice ($\chi^2$/ndof = {c['chi2r']:.2f}, p = {c['p']:.2g})")
@@ -278,6 +304,7 @@ def main():
 
     with open(OUT_TXT, "w", encoding="utf-8") as f:
         report_fit(f, ris)
+        report_pull(f, ris, dati)   
         report_confronto_sim(f, out)
         report_attesi(f, der, att)
         report_derivate(f, der, att)

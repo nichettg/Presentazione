@@ -196,7 +196,7 @@ def report(f, nome_set, d, A, B, c=None):
                                 ("n vs 2", r["n"], r["sn"], 2.0),
                                 ("n vs n_SPICE(1N4148)", r["n"], r["sn"], N_RIF)]:
             t, p = compat(val, s, ref, 0.0)
-            print(f"  {nm}: t = {t:.2f}, p = {p:.3f} -> {_esito(p)}", file=f)
+            print(f"  {nm}: t = {t:.2f}, p = {p:.1g} -> {_esito(p)}", file=f)
         t, p = compat(np.log(r["Is"]), r["sIs"] / r["Is"], np.log(IS_RIF), 0.0)
         print(f"  ln(Is) vs ln(Is_SPICE): t = {t:.2f}, p = {p:.3f} -> {_esito(p)}", file=f)
 

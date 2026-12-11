@@ -1,29 +1,54 @@
 === FIT ===
-A1 (invertente): m = 3.806 ± 0.091, q = -0.093 ± 0.044 V, rho = -0.77
-  chi2/ndof = 0.78/5 = 0.16, p = 0.978  (ODR info = 1)
-  intercetta vs 0: t = 2.10, p = 0.036 -> NON compatibili (alpha = 0.05)
-A2 (non invertente): m = 3.723 ± 0.16, q = 0.12 ± 0.17 V, rho = -0.90
-  chi2/ndof = 1.00/4 = 0.25, p = 0.910  (ODR info = 1)
-  intercetta vs 0: t = 0.71, p = 0.480 -> compatibili (alpha = 0.05)
+A1 (invertente): m = 3.728 ± 0.13, q = -0.00913 ± 0.11 V, rho = -0.88
+  chi2/ndof = 0.18/4 = 0.04, p = 0.996  (ODR info = 1)
+  intercetta vs 0: t = 0.08, p = 0.937 -> compatibili (alpha = 0.05)
+A2 (non invertente): m = 3.027 ± 0.27, q = 1.07 ± 0.16 V, rho = -0.72
+  chi2/ndof = 53.91/5 = 10.78, p = 0.000  (ODR info = 1)
+  intercetta vs 0: t = 6.80, p = 0.000 -> NON compatibili (alpha = 0.05)
 AC (modo comune): m = 0.1381 ± 0.013, q = -0.0109 ± 0.0094 V, rho = -0.77
   chi2/ndof = 0.18/5 = 0.04, p = 0.999  (ODR info = 1)
   intercetta vs 0: t = 1.17, p = 0.244 -> compatibili (alpha = 0.05)
 
+=== PULL DEI DATI RISPETTO AL FIT ===
+A1 (invertente): pull medio = +0.01, rms = 0.17, max|pull| = 0.34 (Vin = 1.16 V), punti con |pull|>2: 0/6
+    Vin =     0.536 V   pull = +0.01
+    Vin =      0.86 V   pull = -0.12
+    Vin =      1.16 V   pull = +0.34
+    Vin =       1.4 V   pull = -0.20
+    Vin =       1.8 V   pull = +0.07
+    Vin =      2.12 V   pull = -0.05
+A2 (non invertente): pull medio = -0.42, rms = 2.78, max|pull| = 4.89 (Vin = 0.54 V), punti con |pull|>2: 4/7
+    Vin =     0.232 V   pull = +2.69
+    Vin =      0.54 V   pull = -4.89
+    Vin =      0.86 V   pull = -3.90
+    Vin =      1.16 V   pull = -0.68
+    Vin =      1.48 V   pull = +0.22
+    Vin =      1.78 V   pull = +1.27
+    Vin =      2.08 V   pull = +2.33
+AC (modo comune): pull medio = -0.00, rms = 0.16, max|pull| = 0.24 (Vin = 0.56 V), punti con |pull|>2: 0/7
+    Vin =      0.24 V   pull = +0.21
+    Vin =      0.56 V   pull = -0.24
+    Vin =      0.86 V   pull = -0.13
+    Vin =      1.16 V   pull = -0.10
+    Vin =      1.48 V   pull = -0.04
+    Vin =      1.76 V   pull = +0.06
+    Vin =      2.04 V   pull = +0.21
+
 === CONFRONTO DATI vs LTspice ===
-A1 (invertente): chi2/ndof = 27.58/7 = 3.94, p = 0.000 -> NON compatibili; pull medio = -1.72
-A2 (non invertente): chi2/ndof = 3.95/6 = 0.66, p = 0.683 -> compatibili; pull medio = -0.59
+A1 (invertente): chi2/ndof = 11.58/6 = 1.93, p = 0.072 -> compatibili; pull medio = -1.35
+A2 (non invertente): chi2/ndof = 510.42/7 = 72.92, p = 0.000 -> NON compatibili; pull medio = +2.71
 AC (modo comune): chi2/ndof = 403.64/7 = 57.66, p = 0.000 -> NON compatibili; pull medio = +7.24
 
 === COMPATIBILITÀ CON I VALORI ATTESI ===
-|A1| = 3.806 ± 0.091   atteso 3.941 ± 0.0024
-  A1 vs atteso: t = 1.47, p = 0.140 -> compatibili (alpha = 0.05)
-|A2| = 3.723 ± 0.16   atteso 3.938 ± 0.0019
-  A2 vs atteso: t = 1.36, p = 0.172 -> compatibili (alpha = 0.05)
-  |A1| vs |A2|: t = 0.46, p = 0.646 -> compatibili (alpha = 0.05)
+|A1| = 3.728 ± 0.13   atteso 3.941 ± 0.0024
+  A1 vs atteso: t = 1.60, p = 0.110 -> compatibili (alpha = 0.05)
+|A2| = 3.027 ± 0.27   atteso 3.938 ± 0.0019
+  A2 vs atteso: t = 3.39, p = 0.001 -> NON compatibili (alpha = 0.05)
+  |A1| vs |A2|: t = 2.34, p = 0.020 -> NON compatibili (alpha = 0.05)
 
 === GRANDEZZE DERIVATE ===
-AD = (|A1|+|A2|)/2 = 3.764 ± 0.091   atteso 3.94 ± 0.0021
-  AD vs atteso: t = 1.92, p = 0.055 -> compatibili (alpha = 0.05)
+AD = (|A1|+|A2|)/2 = 3.377 ± 0.15   atteso 3.94 ± 0.0021
+  AD vs atteso: t = 3.75, p = 0.000 -> NON compatibili (alpha = 0.05)
 AC = 0.138 ± 0.013
   AC vs 0: t = 10.47, p = 0.000 -> NON compatibili (alpha = 0.05)
-CMRR = 27.3 ± 2.7  ->  28.7 ± 0.9 dB
+CMRR = 24.5 ± 2.6  ->  27.8 ± 0.9 dB
